@@ -1,4 +1,4 @@
-const CACHE_NAME = "wish-list-cache-v1";
+const CACHE_NAME = "wish-list-cache-v2";
 const PRECACHE_URLS = [
   "/style.css",
   "/manifest.json",
