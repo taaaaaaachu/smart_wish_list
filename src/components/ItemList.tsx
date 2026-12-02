@@ -27,10 +27,10 @@ export const ItemList: FC<{
         <TableHeader>
           <TableRow>
             <TableHead>タイトル</TableHead>
-            <TableHead class="text-right">値段</TableHead>
-            <TableHead class="text-right">欲しい度</TableHead>
-            <TableHead class="text-right">使用頻度</TableHead>
-            <TableHead class="text-right">優先度</TableHead>
+            <TableHead align="right">値段</TableHead>
+            <TableHead align="right">欲しい度</TableHead>
+            <TableHead align="right">使用頻度</TableHead>
+            <TableHead align="right">優先度</TableHead>
             {variant === "purchased" && <TableHead>購入日</TableHead>}
             <TableHead>
               <span class="sr-only">操作</span>

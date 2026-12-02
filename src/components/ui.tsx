@@ -4,6 +4,7 @@ import type { FC, JSX, PropsWithChildren } from "hono/jsx";
  * shadcn/ui(radix-nova・neutral)のクラス指定を Hono JSX に写した部品。
  * 画面は SSR だけでブラウザ側の React が無いので、Radix に頼る振る舞いは持たない。
  * tailwind-merge は使わないので、呼び出し側の class は既定のクラスとぶつからないものだけを足す。
+ * (同じ性質のクラスが2つあると、どちらが効くかは CSS の出力順で決まる。枠の色を variant ごとに持たせているのはそのため)
  */
 
 type Props<T extends keyof JSX.IntrinsicElements> = Omit<JSX.IntrinsicElements[T], "class"> & {
@@ -13,16 +14,16 @@ type Props<T extends keyof JSX.IntrinsicElements> = Omit<JSX.IntrinsicElements[T
 export const cn = (...classes: (string | false | null | undefined)[]) => classes.filter(Boolean).join(" ");
 
 const buttonBase =
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
 
 const buttonVariants = {
-  default: "bg-primary text-primary-foreground hover:bg-primary/80",
+  default: "border-transparent bg-primary text-primary-foreground hover:bg-primary/80",
   outline: "border-border bg-background hover:bg-muted hover:text-foreground",
-  secondary: "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]",
-  ghost: "hover:bg-muted hover:text-foreground",
+  secondary: "border-transparent bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]",
+  ghost: "border-transparent hover:bg-muted hover:text-foreground",
   destructive:
-    "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20",
-  link: "text-primary underline-offset-4 hover:underline",
+    "border-transparent bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20",
+  link: "border-transparent text-primary underline-offset-4 hover:underline",
 };
 
 const buttonSizes = {
@@ -144,10 +145,13 @@ export const TableRow: FC<PropsWithChildren> = ({ children }) => (
   </tr>
 );
 
-export const TableHead: FC<PropsWithChildren<{ class?: string }>> = ({ class: extra, children }) => (
+export const TableHead: FC<PropsWithChildren<{ align?: "left" | "right" }>> = ({ align = "left", children }) => (
   <th
     data-slot="table-head"
-    class={cn("h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground", extra)}
+    class={cn(
+      "h-10 px-2 align-middle font-medium whitespace-nowrap text-foreground",
+      align === "right" ? "text-right" : "text-left",
+    )}
   >
     {children}
   </th>
