@@ -22,11 +22,15 @@ mise install
 pnpm install
 cp .dev.vars.example .dev.vars   # ローカルでログインしているとみなすユーザーを設定
 pnpm run db:migrate:local        # ローカルD1にスキーマ適用
-pnpm run dev                     # http://localhost:8787
+pnpm run dev                     # http://localhost:8787(起動前に pnpm run build で CSS を作る)
 ```
 
 ローカルにはCloudflare Accessがないため、`.dev.vars`で`CF_ACCESS_AUD`を空にしてJWT検証を無効にし、
 `DEV_USER_EMAIL`のユーザーとして動作する。
+
+画面の見た目は shadcn/ui(neutral)のクラスを写した `src/components/ui.tsx` の部品で組む。
+`public/style.css` は Tailwind v4 の生成物(gitignore 対象)で、`src/style.css` から `pnpm run build` で作る。
+`wrangler dev`・`wrangler deploy` は `wrangler.jsonc` の `build.command` で自動的に作る。
 
 ## テスト・型チェック
 
@@ -57,7 +61,7 @@ pnpm run deploy             # wrangler deploy
 
 `.github/workflows/ci.yml` により、以下を自動化している。
 
-- **すべてのpush/PR**: 型チェック(`pnpm run typecheck`)とテスト(`pnpm test`)を実行
+- **すべてのpush/PR**: 型チェック(`pnpm run typecheck`)・lint・テスト(`pnpm test`)・CSS のビルド(`pnpm run build`)を実行
 - **mainブランチへのpush**: テスト成功後、本番D1へのマイグレーション適用と`wrangler deploy`を自動実行
   (push = 本番反映)
 
