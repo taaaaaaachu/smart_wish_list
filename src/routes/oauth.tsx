@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { Layout } from "../components/Layout";
+import { Alert, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, Label } from "../components/ui";
 import {
   createOAuthConnection,
   normalizeAgentName,
@@ -74,8 +75,8 @@ async function check(db: D1Database, url: string): Promise<Checked> {
 function ErrorPage({ message }: { message: string }) {
   return (
     <Layout title="接続できません">
-      <h1>接続できません</h1>
-      <p class="error">{message}</p>
+      <h1 class="text-2xl font-semibold">接続できません</h1>
+      <Alert class="max-w-md">{message}</Alert>
     </Layout>
   );
 }
@@ -98,39 +99,51 @@ oauth.get("/authorize", async (c) => {
   const host = new URL(client.kind === "cimd" ? client.clientId : request.redirectUri).host;
   return c.html(
     <Layout title="エージェント接続の許可">
-      <h1>エージェント接続の許可</h1>
-      <p>次のAIエージェントが、あなたの代わりに欲しいものリストを操作できるようになります。</p>
-      <dl>
-        <dt>接続元</dt>
-        <dd>
-          {host}
-          {client.kind === "dcr" ? "(自己登録・名前は自己申告)" : ""}
-        </dd>
-        {client.clientName && (
-          <>
-            <dt>名前</dt>
-            <dd>{client.clientName}</dd>
-          </>
-        )}
-        <dt>戻り先</dt>
-        <dd>{new URL(request.redirectUri).host}</dd>
-        <dt>許可するアカウント</dt>
-        <dd>{c.get("userEmail")}</dd>
-        <dt>できること</dt>
-        <dd>アイテムの一覧・追加・編集・削除、購入済みにする・戻す、予算での提案。</dd>
-      </dl>
-      <form method="post">
-        <label>
-          この接続の名前(一覧での表示用)
-          <input name="name" maxlength={50} value={client.clientName ?? host} />
-        </label>
-        <button type="submit" name="decision" value="deny">
-          拒否
-        </button>
-        <button type="submit" name="decision" value="allow">
-          許可
-        </button>
-      </form>
+      <Card class="mx-auto my-4 w-full max-w-md">
+        <CardHeader>
+          <CardTitle>
+            <h1 class="text-xl font-semibold">エージェント接続の許可</h1>
+          </CardTitle>
+          <CardDescription>
+            次のAIエージェントが、あなたの代わりに欲しいものリストを操作できるようになります。
+          </CardDescription>
+        </CardHeader>
+        <CardContent class="flex flex-col gap-4">
+          <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 [&_dd]:min-w-0 [&_dd]:break-words [&_dt]:text-muted-foreground">
+            <dt>接続元</dt>
+            <dd>
+              {host}
+              {client.kind === "dcr" ? "(自己登録・名前は自己申告)" : ""}
+            </dd>
+            {client.clientName && (
+              <>
+                <dt>名前</dt>
+                <dd>{client.clientName}</dd>
+              </>
+            )}
+            <dt>戻り先</dt>
+            <dd>{new URL(request.redirectUri).host}</dd>
+            <dt>許可するアカウント</dt>
+            <dd>{c.get("userEmail")}</dd>
+            <dt>できること</dt>
+            <dd>アイテムの一覧・追加・編集・削除、購入済みにする・戻す、予算での提案。</dd>
+          </dl>
+          <form method="post" class="flex flex-col gap-4">
+            <Label>
+              この接続の名前(一覧での表示用)
+              <Input name="name" maxlength={50} value={client.clientName ?? host} />
+            </Label>
+            <div class="flex justify-end gap-2">
+              <Button type="submit" name="decision" value="deny" variant="outline">
+                拒否
+              </Button>
+              <Button type="submit" name="decision" value="allow">
+                許可
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
     </Layout>,
   );
 });

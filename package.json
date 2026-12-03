@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
+    "build": "tailwindcss -i src/style.css -o public/style.css --minify",
     "deploy": "wrangler deploy --minify",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -24,8 +25,10 @@
     "@cloudflare/vitest-plugin": "^1.10.0",
     "@eslint/js": "^10.0.1",
     "@modelcontextprotocol/client": "^2.4.0",
+    "@tailwindcss/cli": "^4.3.5",
     "eslint": "^10.16.0",
     "globals": "^17.14.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2",

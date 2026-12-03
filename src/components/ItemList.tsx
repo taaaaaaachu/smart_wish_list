@@ -1,6 +1,16 @@
 import type { FC } from "hono/jsx";
 import type { Item } from "../db";
 import { calcPriority } from "../lib/priority";
+import {
+  Button,
+  ButtonLink,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "./ui";
 
 export const ItemList: FC<{
   items: Item[];
@@ -8,69 +18,84 @@ export const ItemList: FC<{
   variant: "unpurchased" | "purchased";
 }> = ({ items, emptyMessage, variant }) => {
   if (items.length === 0) {
-    return <p>{emptyMessage}</p>;
+    return <p class="text-sm text-muted-foreground">{emptyMessage}</p>;
   }
 
   return (
-    <div class="table-scroll">
-      <table class="item-list">
-        <thead>
-          <tr>
-            <th>タイトル</th>
-            <th>値段</th>
-            <th>欲しい度</th>
-            <th>使用頻度</th>
-            <th>優先度</th>
-            {variant === "purchased" && <th>購入日</th>}
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
+    <div class="rounded-xl bg-card px-2 ring-1 ring-foreground/10">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>タイトル</TableHead>
+            <TableHead align="right">値段</TableHead>
+            <TableHead align="right">欲しい度</TableHead>
+            <TableHead align="right">使用頻度</TableHead>
+            <TableHead align="right">優先度</TableHead>
+            {variant === "purchased" && <TableHead>購入日</TableHead>}
+            <TableHead>
+              <span class="sr-only">操作</span>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {items.map((item) => (
-            <tr>
-              <td>
+            <TableRow>
+              <TableCell class="font-medium">
                 {item.url ? (
-                  <a href={item.url} target="_blank" rel="noreferrer">
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    class="underline underline-offset-4"
+                  >
                     {item.title}
                   </a>
                 ) : (
                   item.title
                 )}
-              </td>
-              <td>{item.price.toLocaleString()}円</td>
-              <td>{item.wantLevel}</td>
-              <td>{item.usageFreq}</td>
-              <td>
+              </TableCell>
+              <TableCell class="text-right tabular-nums">{item.price.toLocaleString()}円</TableCell>
+              <TableCell class="text-right tabular-nums">{item.wantLevel}</TableCell>
+              <TableCell class="text-right tabular-nums">{item.usageFreq}</TableCell>
+              <TableCell class="text-right tabular-nums">
                 {calcPriority(
                   item.price,
                   item.wantLevel,
                   item.usageFreq,
                 ).toFixed(1)}
-              </td>
-              {variant === "purchased" && <td>{item.purchasedAt ?? "-"}</td>}
-              <td class="item-actions">
-                {variant === "unpurchased" ? (
-                  <>
-                    <a href={`/items/${item.id}/edit`} class="btn-link">
-                      編集
-                    </a>
-                    <form method="post" action={`/items/${item.id}/purchase`}>
-                      <button type="submit">購入済みにする</button>
+              </TableCell>
+              {variant === "purchased" && <TableCell>{item.purchasedAt ?? "-"}</TableCell>}
+              <TableCell>
+                <div class="flex items-center justify-end gap-1">
+                  {variant === "unpurchased" ? (
+                    <>
+                      <ButtonLink href={`/items/${item.id}/edit`} variant="outline" size="sm">
+                        編集
+                      </ButtonLink>
+                      <form method="post" action={`/items/${item.id}/purchase`}>
+                        <Button type="submit" size="sm">
+                          購入済みにする
+                        </Button>
+                      </form>
+                      <form method="post" action={`/items/${item.id}/delete`}>
+                        <Button type="submit" variant="destructive" size="sm">
+                          削除
+                        </Button>
+                      </form>
+                    </>
+                  ) : (
+                    <form method="post" action={`/items/${item.id}/unpurchase`}>
+                      <Button type="submit" variant="outline" size="sm">
+                        購入を取り消す
+                      </Button>
                     </form>
-                    <form method="post" action={`/items/${item.id}/delete`}>
-                      <button type="submit">削除</button>
-                    </form>
-                  </>
-                ) : (
-                  <form method="post" action={`/items/${item.id}/unpurchase`}>
-                    <button type="submit">購入を取り消す</button>
-                  </form>
-                )}
-              </td>
-            </tr>
+                  )}
+                </div>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 };

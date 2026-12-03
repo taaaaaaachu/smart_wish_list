@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { ItemList } from "../components/ItemList";
 import { Layout } from "../components/Layout";
+import { Alert, Button, Card, CardContent, Input, Label } from "../components/ui";
 import { listItems } from "../db";
 import { selectItemsWithinBudget } from "../lib/budget";
 import { parseYen, yenInputHandler } from "../lib/yen";
@@ -18,28 +19,34 @@ function BudgetForm({
   submitLabel: string;
 }) {
   return (
-    <form method="post" action="/budget" class="budget-form">
-      <label>
-        予算(円)
-        <input
-          type="text"
-          inputmode="numeric"
-          name="budget"
-          required
-          oninput={yenInputHandler}
-          oncompositionend={yenInputHandler}
-          value={value ?? ""}
-        />
-      </label>
-      <button type="submit">{submitLabel}</button>
-    </form>
+    <Card class="max-w-md">
+      <CardContent>
+        <form method="post" action="/budget" class="flex flex-col gap-4">
+          <Label>
+            予算(円)
+            <Input
+              type="text"
+              inputmode="numeric"
+              name="budget"
+              required
+              oninput={yenInputHandler}
+              oncompositionend={yenInputHandler}
+              value={value ?? ""}
+            />
+          </Label>
+          <Button type="submit" class="self-start">
+            {submitLabel}
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
   );
 }
 
 budgetRoute.get("/budget", (c) => {
   return c.html(
     <Layout title="予算で選ぶ">
-      <h1>予算内で買うものを選ぶ</h1>
+      <h1 class="text-2xl font-semibold">予算内で買うものを選ぶ</h1>
       <BudgetForm submitLabel="計算する" />
     </Layout>,
   );
@@ -53,8 +60,8 @@ budgetRoute.post("/budget", async (c) => {
   if (!Number.isInteger(budget) || budget < 0) {
     return c.html(
       <Layout title="予算で選ぶ">
-        <h1>予算内で買うものを選ぶ</h1>
-        <p class="error">予算は0以上の整数で入力してください。</p>
+        <h1 class="text-2xl font-semibold">予算内で買うものを選ぶ</h1>
+        <Alert class="max-w-md">予算は0以上の整数で入力してください。</Alert>
         <BudgetForm value={budgetStr} submitLabel="計算する" />
       </Layout>,
       400,
@@ -68,8 +75,8 @@ budgetRoute.post("/budget", async (c) => {
 
   return c.html(
     <Layout title="予算で選ぶ">
-      <h1>予算{budget.toLocaleString()}円で買うもの</h1>
-      <p>
+      <h1 class="text-2xl font-semibold">予算{budget.toLocaleString()}円で買うもの</h1>
+      <p class="text-sm text-muted-foreground">
         合計 {result.totalPrice.toLocaleString()}円 / 残り{" "}
         {result.remaining.toLocaleString()}円
       </p>
@@ -79,7 +86,7 @@ budgetRoute.post("/budget", async (c) => {
         variant="unpurchased"
       />
       <BudgetForm value={budgetStr} submitLabel="再計算する" />
-      <h2>選ばれなかったアイテム</h2>
+      <h2 class="mt-4 text-lg font-semibold">選ばれなかったアイテム</h2>
       <ItemList
         items={notSelected}
         emptyMessage="すべての未購入アイテムが候補に選ばれました。"

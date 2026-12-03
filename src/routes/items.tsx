@@ -24,7 +24,7 @@ itemsRoute.get("/", async (c) => {
   );
   return c.html(
     <Layout title="未購入一覧">
-      <h1>未購入アイテム(優先度順)</h1>
+      <h1 class="text-2xl font-semibold">未購入アイテム(優先度順)</h1>
       <ItemList
         items={items}
         emptyMessage="登録されているアイテムはありません。"
@@ -39,7 +39,7 @@ itemsRoute.get("/purchased", async (c) => {
   items.sort((a, b) => (b.purchasedAt ?? "").localeCompare(a.purchasedAt ?? ""));
   return c.html(
     <Layout title="購入済み一覧">
-      <h1>購入済みアイテム</h1>
+      <h1 class="text-2xl font-semibold">購入済みアイテム</h1>
       <ItemList
         items={items}
         emptyMessage="購入済みのアイテムはありません。"
@@ -52,7 +52,7 @@ itemsRoute.get("/purchased", async (c) => {
 itemsRoute.get("/items/new", (c) => {
   return c.html(
     <Layout title="アイテム追加">
-      <h1>アイテムを追加</h1>
+      <h1 class="text-2xl font-semibold">アイテムを追加</h1>
       <ItemForm action="/items" submitLabel="追加" showContinueAdd />
     </Layout>,
   );
@@ -65,7 +65,7 @@ itemsRoute.post("/items", async (c) => {
   if (!result.ok) {
     return c.html(
       <Layout title="アイテム追加">
-        <h1>アイテムを追加</h1>
+        <h1 class="text-2xl font-semibold">アイテムを追加</h1>
         <ItemForm
           action="/items"
           submitLabel="追加"
@@ -89,7 +89,7 @@ itemsRoute.get("/items/:id/edit", async (c) => {
   }
   return c.html(
     <Layout title="アイテム編集">
-      <h1>アイテムを編集</h1>
+      <h1 class="text-2xl font-semibold">アイテムを編集</h1>
       <ItemForm
         action={`/items/${id}`}
         submitLabel="更新"
@@ -112,7 +112,7 @@ itemsRoute.post("/items/:id", async (c) => {
   if (!result.ok) {
     return c.html(
       <Layout title="アイテム編集">
-        <h1>アイテムを編集</h1>
+        <h1 class="text-2xl font-semibold">アイテムを編集</h1>
         <ItemForm
           action={`/items/${id}`}
           submitLabel="更新"

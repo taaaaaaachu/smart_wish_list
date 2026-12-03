@@ -6,6 +6,7 @@ import {
   type RatingCriterion,
 } from "../lib/ratingCriteria";
 import { yenInputHandler } from "../lib/yen";
+import { Alert, Button, Card, CardContent, Input, Label } from "./ui";
 
 export type ItemFormValues = {
   title?: string;
@@ -16,7 +17,7 @@ export type ItemFormValues = {
 };
 
 // スライダー操作時に隣の数値表示と現在値の凡例テキストを更新する。
-// ビルドステップを持たないため、フォーム内にインラインで1度だけ定義する。
+// ブラウザ向けの JS はビルドしないため、フォーム内にインラインで1度だけ定義する。
 const updateCriteriaScript = `
 function wishlistUpdateCriteria(input) {
   var criteria = JSON.parse(input.dataset.criteria);
@@ -30,7 +31,7 @@ function wishlistUpdateCriteria(input) {
   });
   var output = input.nextElementSibling;
   if (output) output.value = input.value;
-  var desc = input.closest('.field').querySelector('.criteria-current');
+  var desc = input.closest('[data-field]').querySelector('[data-criteria-current]');
   if (desc && match) desc.textContent = match.level + ' = ' + match.description;
 }
 `;
@@ -44,7 +45,7 @@ const RangeField: FC<{
   const currentCriterion = findCriterion(criteria, Number(current));
   return (
     <>
-      <div class="slider-row">
+      <div class="flex items-center gap-2.5">
         <input
           type="range"
           name={name}
@@ -55,10 +56,11 @@ const RangeField: FC<{
           value={current}
           data-criteria={JSON.stringify(criteria)}
           oninput="wishlistUpdateCriteria(this)"
+          class="h-8 w-full accent-primary"
         />
-        <output>{current}</output>
+        <output class="min-w-[2ch] text-right font-semibold tabular-nums">{current}</output>
       </div>
-      <p class="criteria-current">
+      <p data-criteria-current class="min-h-[1.2em] rounded-lg bg-muted px-2.5 py-1.5 text-xs font-normal text-muted-foreground">
         {currentCriterion
           ? `${currentCriterion.level} = ${currentCriterion.description}`
           : ""}
@@ -74,44 +76,48 @@ export const ItemForm: FC<{
   error?: string;
   showContinueAdd?: boolean;
 }> = ({ action, submitLabel, values, error, showContinueAdd }) => (
-  <form method="post" action={action} class="item-form">
-    {error && <p class="error">{error}</p>}
-    <label>
-      タイトル
-      <input type="text" name="title" required value={values?.title ?? ""} />
-    </label>
-    <label>
-      販売ページURL
-      <input type="url" name="url" value={values?.url ?? ""} />
-    </label>
-    <label>
-      値段(円)
-      <input
-        type="text"
-        inputmode="numeric"
-        name="price"
-        required
-        oninput={yenInputHandler}
-        oncompositionend={yenInputHandler}
-        value={values?.price ?? ""}
-      />
-    </label>
-    <div class="field">
-      <span class="field-label">欲しい度(1〜10)</span>
-      <RangeField name="wantLevel" value={values?.wantLevel} criteria={WANT_LEVEL_CRITERIA} />
-    </div>
-    <div class="field">
-      <span class="field-label">使用頻度(1〜10)</span>
-      <RangeField name="usageFreq" value={values?.usageFreq} criteria={USAGE_FREQ_CRITERIA} />
-    </div>
-    <div class="form-actions">
-      <button type="submit">{submitLabel}</button>
-      {showContinueAdd && (
-        <button type="submit" name="continueAdding" value="1" class="btn-secondary">
-          連続追加
-        </button>
-      )}
-    </div>
-    <script dangerouslySetInnerHTML={{ __html: updateCriteriaScript }} />
-  </form>
+  <Card class="max-w-md">
+    <CardContent>
+      <form method="post" action={action} class="flex flex-col gap-4">
+        {error && <Alert>{error}</Alert>}
+        <Label>
+          タイトル
+          <Input type="text" name="title" required value={values?.title ?? ""} />
+        </Label>
+        <Label>
+          販売ページURL
+          <Input type="url" name="url" value={values?.url ?? ""} />
+        </Label>
+        <Label>
+          値段(円)
+          <Input
+            type="text"
+            inputmode="numeric"
+            name="price"
+            required
+            oninput={yenInputHandler}
+            oncompositionend={yenInputHandler}
+            value={values?.price ?? ""}
+          />
+        </Label>
+        <div data-field class="grid gap-1.5 text-sm font-medium">
+          欲しい度(1〜10)
+          <RangeField name="wantLevel" value={values?.wantLevel} criteria={WANT_LEVEL_CRITERIA} />
+        </div>
+        <div data-field class="grid gap-1.5 text-sm font-medium">
+          使用頻度(1〜10)
+          <RangeField name="usageFreq" value={values?.usageFreq} criteria={USAGE_FREQ_CRITERIA} />
+        </div>
+        <div class="flex items-center gap-2">
+          <Button type="submit">{submitLabel}</Button>
+          {showContinueAdd && (
+            <Button type="submit" name="continueAdding" value="1" variant="outline">
+              連続追加
+            </Button>
+          )}
+        </div>
+        <script dangerouslySetInnerHTML={{ __html: updateCriteriaScript }} />
+      </form>
+    </CardContent>
+  </Card>
 );

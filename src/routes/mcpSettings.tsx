@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { Layout } from "../components/Layout";
+import { Alert, Button, Card, CardContent, CardHeader, CardTitle, Input, Label } from "../components/ui";
 import {
   AGENT_NAME_MAX,
   issueManualConnection,
@@ -14,6 +15,8 @@ export const mcpSettingsRoute = new Hono<{
   Bindings: Env;
   Variables: { userEmail: string };
 }>();
+
+const code = "rounded bg-muted px-1 py-0.5 font-mono text-[0.85em] break-all";
 
 const fmt = (iso: string) => new Date(iso).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" });
 
@@ -30,54 +33,85 @@ function McpSettingsPage({
 }) {
   return (
     <Layout title="エージェント接続">
-      <h1>エージェント接続(MCP)</h1>
-      <p>
-        AIエージェントからMCPでこのリストを操作できます。接続先URLは <code>{mcpUrl}</code> です。
-      </p>
-      <ul>
-        <li>OAuthに対応したエージェント: URLを登録するだけで、ブラウザに許可画面が開きます。</li>
-        <li>
-          OAuthに対応していないエージェント(Museなど): 下でトークンを発行し、
-          <code>Authorization: Bearer &lt;トークン&gt;</code> ヘッダーとして登録します。
-        </li>
-        <li>90日間使われなかった接続は自動で失効します。</li>
-      </ul>
+      <h1 class="text-2xl font-semibold">エージェント接続(MCP)</h1>
+      <Card>
+        <CardContent class="flex flex-col gap-2">
+          <p>
+            AIエージェントからMCPでこのリストを操作できます。接続先URLは{" "}
+            <code class={code}>{mcpUrl}</code> です。
+          </p>
+          <ul class="ml-5 list-disc text-muted-foreground">
+            <li>OAuthに対応したエージェント: URLを登録するだけで、ブラウザに許可画面が開きます。</li>
+            <li>
+              OAuthに対応していないエージェント(Museなど): 下でトークンを発行し、
+              <code class={code}>Authorization: Bearer &lt;トークン&gt;</code> ヘッダーとして登録します。
+            </li>
+            <li>90日間使われなかった接続は自動で失効します。</li>
+          </ul>
+        </CardContent>
+      </Card>
 
       {issued && (
-        <div class="token-box">
-          <p>
+        <div class="flex flex-col gap-2 rounded-xl border border-amber-600/50 bg-card p-4 text-sm">
+          <p class="text-amber-700">
             「{issued.name}」のトークンです。この画面を離れると二度と表示されないので、今すぐコピーしてください。
           </p>
-          <input type="text" readonly value={issued.token} aria-label="発行したトークン" />
+          <Input type="text" readonly value={issued.token} aria-label="発行したトークン" class="font-mono" />
         </div>
       )}
 
-      <h2>トークンを発行</h2>
-      {error && <p class="error">{error}</p>}
-      <form method="post" action="/settings/mcp/connections">
-        <label>
-          接続の名前(一覧での表示用)
-          <input name="name" required maxlength={AGENT_NAME_MAX} placeholder="例: Muse" />
-        </label>
-        <button type="submit">発行</button>
-      </form>
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h2>トークンを発行</h2>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form method="post" action="/settings/mcp/connections" class="flex max-w-md flex-col gap-4">
+            {error && <Alert>{error}</Alert>}
+            <Label>
+              接続の名前(一覧での表示用)
+              <Input name="name" required maxlength={AGENT_NAME_MAX} placeholder="例: Muse" />
+            </Label>
+            <Button type="submit" class="self-start">
+              発行
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
 
-      <h2>接続一覧</h2>
-      {connections.length === 0 ? (
-        <p>接続はありません。</p>
-      ) : (
-        <ul class="connection-list">
-          {connections.map((conn) => (
-            <li>
-              <strong>{conn.name}</strong>({conn.origin})<br />
-              作成 {fmt(conn.createdAt)} / 最終利用 {fmt(conn.lastUsedAt)}
-              <form method="post" action={`/settings/mcp/connections/${conn.id}/delete`}>
-                <button type="submit">取り消す</button>
-              </form>
-            </li>
-          ))}
-        </ul>
-      )}
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h2>接続一覧</h2>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {connections.length === 0 ? (
+            <p class="text-muted-foreground">接続はありません。</p>
+          ) : (
+            <ul class="flex flex-col divide-y">
+              {connections.map((conn) => (
+                <li class="flex flex-wrap items-center gap-2 py-2">
+                  <div class="min-w-0 flex-1">
+                    <strong class="font-medium">{conn.name}</strong>
+                    <span class="text-muted-foreground">({conn.origin})</span>
+                    <br />
+                    <span class="text-xs text-muted-foreground">
+                      作成 {fmt(conn.createdAt)} / 最終利用 {fmt(conn.lastUsedAt)}
+                    </span>
+                  </div>
+                  <form method="post" action={`/settings/mcp/connections/${conn.id}/delete`}>
+                    <Button type="submit" variant="destructive" size="sm">
+                      取り消す
+                    </Button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
     </Layout>
   );
 }

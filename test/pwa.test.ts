@@ -1,5 +1,8 @@
 import { env } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
+import manifest from "../public/manifest.json";
+import offlinePage from "../public/offline.html?raw";
+import { THEME_COLOR } from "../src/components/Layout";
 import { app } from "../src/index";
 
 describe("PWA対応", () => {
@@ -8,6 +11,12 @@ describe("PWA対応", () => {
     const body = await res.text();
     expect(body).toContain('<link rel="manifest" href="/manifest.json"/>');
     expect(body).toContain("serviceWorker.register('/sw.js')");
-    expect(body).toContain('name="theme-color" content="#2563eb"');
+  });
+
+  it("テーマカラーを manifest・画面・オフライン画面でそろえる", async () => {
+    expect(manifest.theme_color).toBe(THEME_COLOR);
+    const body = await (await app.request("/", {}, env)).text();
+    expect(body).toContain(`<meta name="theme-color" content="${THEME_COLOR}"/>`);
+    expect(offlinePage).toContain(`<meta name="theme-color" content="${THEME_COLOR}" />`);
   });
 });

@@ -9,6 +9,11 @@
   // workers.devとPreview URLはCloudflare Accessで保護されないため無効化する
   "workers_dev": false,
   "preview_urls": false,
+  // public/style.css は Tailwind の生成物(gitignore 対象)。wrangler dev・deploy の前に作る
+  "build": {
+    "command": "pnpm run build",
+    "watch_dir": "src"
+  },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS"
